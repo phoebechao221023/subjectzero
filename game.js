@@ -30,6 +30,14 @@ function playVoice(tracks,onComplete){
 const $ = id => document.getElementById(id);
 const music = new Audio();
 const voice = new Audio();
+const buttonSound = new Audio('assets/audio/button.wav');
+buttonSound.preload = 'auto';
+function playButtonSound() {
+  try {
+    buttonSound.currentTime = 0;
+    buttonSound.play().catch(()=>{});
+  } catch {}
+}
 music.preload = 'none';
 music.loop = true;
 music.src = 'assets/audio/background.mp3';
@@ -409,7 +417,15 @@ function startGame(){
   $('game').focus({preventScroll:true});
 }
 $('startGame').onclick=startGame;
-document.addEventListener('click',resumeAudio,true);
+document.addEventListener('click',event=>{
+  resumeAudio();
+  const control = event.target.closest('button:not(:disabled), summary');
+  const dialogueTap = !event.target.closest('button, input, dialog')
+    && $('game').contains(event.target)
+    && $('titleScreen').hidden && $('thanksScreen').hidden && $('dayTransition').hidden
+    && (nextLine || (!$('ending').hidden && typing));
+  if (control || dialogueTap) playButtonSound();
+},true);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden) resumeAudio();});
 $('settings').onclick=()=>{
   clearTimeout(autoTimer);
@@ -427,6 +443,7 @@ document.addEventListener('keydown',event=>{
   if(!$('titleScreen').hidden || !$('thanksScreen').hidden || $('settingsDialog').open || !$('dayTransition').hidden || event.target.closest('button,input') || event.repeat) return;
   if(event.key==='Enter'||event.key===' '){
     event.preventDefault();
+    if (nextLine || (!$('ending').hidden && typing)) playButtonSound();
     if(!$('ending').hidden)finishLine();
     else advanceDialogue();
   } else if(/^[1-3]$/.test(event.key)){

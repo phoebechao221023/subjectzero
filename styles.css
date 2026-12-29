@@ -319,7 +319,8 @@ output {
 
 @media(max-width:650px), (hover:none) and (pointer:coarse) and (orientation:landscape) and (max-height:540px) {
   .cast {
-    inset: 13cqh 0 max(27cqh,150px);
+    inset: 18cqh 0 4cqh;
+    --mobile-portrait-frame: calc(87cqh - max(27cqh,150px));
     width: 100%;
     transform: none;
     grid-template-columns: minmax(0,1fr);
@@ -333,11 +334,11 @@ output {
   }
   #director, #subject {
     left: 50%;
-    --portrait-height: 189%;
-    --portrait-top: -18%;
+    --portrait-height: calc(2.2 * var(--mobile-portrait-frame));
+    --portrait-top: calc(-.22 * var(--mobile-portrait-frame));
   }
   #director {
-    --portrait-top: -28%;
+    --portrait-top: calc(-.33 * var(--mobile-portrait-frame));
   }
   #subject {
     transform: translateX(-59%);
