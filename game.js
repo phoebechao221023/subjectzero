@@ -15,7 +15,7 @@ function playVoice(tracks,onComplete){
       onComplete?.();
       return;
     }
-    voice.src = tracks[index++];
+    voice.src = playableVoiceSource(tracks[index++]);
     let advanced = false;
     const advance = () => {
       if(sequence !== voiceSequence || advanced) return;
@@ -47,14 +47,65 @@ try {
 } catch {}
 const speakerChannels = {[N]:'narrator',[Y]:'jingxia',[C]:'cyrus'};
 let voiceChannel = 'narrator';
-function updateVoiceGain(){
-  voice.volume = volumes.voice/100 * volumes[voiceChannel]/100;
+const gainControls = new Map();
+const voiceUrls = new Map();
+let audioContext;
+let mixerInitialized = false;
+const appleTouchDevice = /iPhone|iPad|iPod/i.test(navigator.userAgent)
+  || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+function setTrackVolume(player, level) {
+  const gain = gainControls.get(player);
+  if (gain) gain.gain.value = level;
+  else {
+    try { player.volume = level; } catch {}
+  }
+}
+
+function updateVoiceGain() {
+  setTrackVolume(voice, volumes.voice / 100 * volumes[voiceChannel] / 100);
+}
+
+function playableVoiceSource(track) {
+  if (!gainControls.has(voice) || !track.startsWith('data:audio/mpeg;base64,')) return track;
+  if (!voiceUrls.has(track)) {
+    const encoded = track.slice('data:audio/mpeg;base64,'.length);
+    const bytes = Uint8Array.from(atob(encoded), character => character.charCodeAt(0));
+    voiceUrls.set(track, URL.createObjectURL(new Blob([bytes], {type: 'audio/mpeg'})));
+  }
+  return voiceUrls.get(track);
+}
+
+function resumeAudio() {
+  if (audioContext && audioContext.state !== 'running') audioContext.resume().catch(()=>{});
+}
+
+function enableMobileMixer() {
+  if (!mixerInitialized && (appleTouchDevice || Math.abs(music.volume - volumes.music / 100) > .01)) {
+    mixerInitialized = true;
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (AudioContextClass) {
+      try {
+        audioContext = new AudioContextClass();
+        for (const player of [music, voice]) {
+          const gain = audioContext.createGain();
+          audioContext.createMediaElementSource(player).connect(gain);
+          gain.connect(audioContext.destination);
+          gainControls.set(player,gain);
+          try { player.volume = 1; } catch {}
+        }
+      } catch {}
+      setTrackVolume(music,volumes.music/100);
+      updateVoiceGain();
+    }
+  }
+  resumeAudio();
 }
 for(const key of Object.keys(defaults)){
   const input = $(key+'Volume');
   function update(){
     volumes[key]=Number(input.value);
-    if(key==='music') music.volume=volumes.music/100;
+    if(key==='music') setTrackVolume(music,volumes.music/100);
     else updateVoiceGain();
     $(key+'Value').textContent=volumes[key]+'%';
   }
@@ -74,6 +125,7 @@ let thanksTimer;
 let fadeToEndingTimer;
 let continuationTimer;
 function hidePortraits(){
+  $('cast').dataset.speaker = '';
   for(const id of ['director','subject']){
     $(id).classList.add('unseen');
     $(id).classList.remove('dim');
@@ -203,6 +255,7 @@ function render(who,line,{next=null,options=[],instant=false,silent=false}={}){
   cleanChoices();
   nextLine=next;
   $('speaker').textContent=who;
+  $('cast').dataset.speaker = who===Y ? 'director' : who===C ? 'subject' : '';
   $('line').setAttribute('aria-label',line);
   if(who===Y) $('director').classList.remove('unseen');
   if(who===C) $('subject').classList.remove('unseen');
@@ -348,6 +401,7 @@ $('backToTitle').onclick=()=>{
 };
 $('skipTransition').onclick=()=>enterNextDay(true);
 function startGame(){
+  enableMobileMixer();
   if(music.paused) music.play().catch(()=>{});
   $('titleScreen').hidden=true;
   $('game').classList.remove('atTitle');
@@ -355,6 +409,8 @@ function startGame(){
   $('game').focus({preventScroll:true});
 }
 $('startGame').onclick=startGame;
+document.addEventListener('click',resumeAudio,true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden) resumeAudio();});
 $('settings').onclick=()=>{
   clearTimeout(autoTimer);
   $('settingsDialog').showModal();

@@ -317,10 +317,30 @@ output {
   font-weight: bold;
 }
 
-@media(max-width:650px) {
+@media(max-width:650px), (hover:none) and (pointer:coarse) and (orientation:landscape) and (max-height:540px) {
   .cast {
-    top: 13cqh;
-    bottom: 5cqh;
+    inset: 13cqh 0 max(27cqh,150px);
+    width: 100%;
+    transform: none;
+    grid-template-columns: minmax(0,1fr);
+  }
+  .cast .portrait {
+    display: none;
+  }
+  .cast[data-speaker="director"] .portrait:first-child,
+  .cast[data-speaker="subject"] .portrait:last-child {
+    display: block;
+  }
+  #director, #subject {
+    left: 50%;
+    --portrait-height: 189%;
+    --portrait-top: -18%;
+  }
+  #director {
+    --portrait-top: -28%;
+  }
+  #subject {
+    transform: translateX(-59%);
   }
   .dialogue {
     min-height: 138px;
