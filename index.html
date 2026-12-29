@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第零號實驗體</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main id="game" class="atTitle" tabindex="-1">
+<header><div><small id="day"></small><h1>第零號實驗體</h1></div><div class="controls"><button id="auto" aria-pressed="false" hidden>自動：關</button><button id="settings" aria-haspopup="dialog">設定</button></div></header>
+<div class="stage" id="stage">
+<img class="art" alt="" src="assets/images/background.jpg">
+<div class="cast"><div class="portrait"><img id="director" class="sprite unseen" alt="余暻夏" src="assets/images/director.png"></div><div class="portrait"><img id="subject" class="sprite unseen" alt="賽勒斯" src="assets/images/cyrus.png"></div></div>
+</div>
+<section class="titleScreen" id="titleScreen" aria-labelledby="gameTitle">
+<div class="titleContent">
+<p class="titleEnglish" lang="en">SUBJECT ZERO</p>
+<h2 id="gameTitle">第零號實驗體</h2>
+<button id="startGame">開始遊戲 <span aria-hidden="true">▸</span></button>
+</div>
+</section>
+<section id="dialoguePanel" class="panel" aria-live="polite"><div class="dialogue"><p class="speaker" id="speaker"></p><p class="line" id="line"><span id="lineText" aria-hidden="true"></span></p></div><div id="choices" class="choices"></div></section>
+<section id="ending" class="ending" aria-live="polite" hidden><div class="endingCard result" id="resultCard"><p id="resultScore"></p><p id="resultRank"></p><h2 id="resultTitle"></h2><p id="resultStory"></p></div></section>
+<div class="endingFade" id="endingFade" hidden aria-hidden="true"></div>
+<section class="continuation" id="continuation" aria-label="To be continued" hidden><p lang="en">TO BE CONTINUED</p></section>
+<section class="thanksScreen" id="thanksScreen" aria-labelledby="thanksTitle" hidden>
+<div><p>第零號實驗體</p><h2 id="thanksTitle">感謝遊玩</h2><button id="backToTitle">返回主畫面</button></div>
+</section>
+<div id="dayTransition" class="dayTransition" hidden>
+<button id="skipTransition" aria-label="跳過天數過場">
+<span class="transitionDay" id="transitionDay"></span>
+<span class="transitionTitle" id="transitionTitle"></span>
+<span class="transitionSkip">跳過 ▸</span>
+</button>
+</div>
+</main>
+<dialog id="settingsDialog" aria-labelledby="settingsTitle">
+<div class="settingsHead"><h2 id="settingsTitle">設定</h2><button id="closeSettings" aria-label="關閉設定">關閉</button></div>
+<label for="voiceVolume">整體人聲音量 <output id="voiceValue"></output><input id="voiceVolume" type="range" min="0" max="100"></label>
+<label for="musicVolume">背景音樂音量 <output id="musicValue"></output><input id="musicVolume" type="range" min="0" max="100"></label>
+<details class="volumeDetails"><summary>角色音量細節</summary><div class="volumeChannels">
+<label for="narratorVolume">旁白 <output id="narratorValue"></output><input id="narratorVolume" type="range" min="0" max="100"></label>
+<label for="jingxiaVolume">余暻夏 <output id="jingxiaValue"></output><input id="jingxiaVolume" type="range" min="0" max="100"></label>
+<label for="cyrusVolume">賽勒斯 <output id="cyrusValue"></output><input id="cyrusVolume" type="range" min="0" max="100"></label>
+</div></details>
+<button id="restart">重新遊玩</button>
+</dialog>
+<script src="story.js" defer></script>
+<script src="voice-tracks.js" defer></script>
+<script src="game.js" defer></script>
+</body>
+</html>
