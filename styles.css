@@ -319,7 +319,7 @@ output {
 
 @media(max-width:650px), (hover:none) and (pointer:coarse) and (orientation:landscape) and (max-height:540px) {
   .cast {
-    inset: 18cqh 0 4cqh;
+    inset: 21cqh 0 4cqh;
     --mobile-portrait-frame: calc(87cqh - max(27cqh,150px));
     width: 100%;
     transform: none;
@@ -334,11 +334,11 @@ output {
   }
   #director, #subject {
     left: 50%;
-    --portrait-height: calc(2.2 * var(--mobile-portrait-frame));
-    --portrait-top: calc(-.22 * var(--mobile-portrait-frame));
+    --portrait-height: calc(2.65 * var(--mobile-portrait-frame));
+    --portrait-top: calc(-.265 * var(--mobile-portrait-frame));
   }
   #director {
-    --portrait-top: calc(-.33 * var(--mobile-portrait-frame));
+    --portrait-top: calc(-.4 * var(--mobile-portrait-frame));
   }
   #subject {
     transform: translateX(-59%);

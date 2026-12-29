@@ -32,11 +32,45 @@ const music = new Audio();
 const voice = new Audio();
 const buttonSound = new Audio('assets/audio/button.wav');
 buttonSound.preload = 'auto';
+const clickBuffers = new WeakMap();
+let clickContext;
+function buttonBuffer(context) {
+  if (clickBuffers.has(context)) return clickBuffers.get(context);
+  const sampleRate = context.sampleRate;
+  const buffer = context.createBuffer(1, Math.ceil(sampleRate * .13), sampleRate);
+  const samples = buffer.getChannelData(0);
+  for (let i = 0; i < samples.length; i++) {
+    const t = i / sampleRate;
+    const attack = Math.min(1, t / .002);
+    const body = .29 * Math.sin(2 * Math.PI * 680 * t) * Math.exp(-t / .027);
+    const tick = .15 * Math.sin(2 * Math.PI * 1550 * t) * Math.exp(-t / .013);
+    samples[i] = attack * (body + tick) * Math.min(1, (samples.length - i - 1) / 120);
+  }
+  clickBuffers.set(context, buffer);
+  return buffer;
+}
+function playFallbackClick() {
+  buttonSound.currentTime = 0;
+  buttonSound.play().catch(()=>{});
+}
 function playButtonSound() {
   try {
-    buttonSound.currentTime = 0;
-    buttonSound.play().catch(()=>{});
-  } catch {}
+    if (!audioContext && appleTouchDevice) enableMobileMixer();
+    const Context = window.AudioContext || window.webkitAudioContext;
+    if (!Context) {
+      playFallbackClick();
+      return;
+    }
+    const context = audioContext || (clickContext ??= new Context());
+    const source = context.createBufferSource();
+    source.buffer = buttonBuffer(context);
+    source.connect(context.destination);
+    source.onended = () => source.disconnect();
+    if (context.state !== 'running') context.resume().catch(playFallbackClick);
+    source.start();
+  } catch {
+    playFallbackClick();
+  }
 }
 music.preload = 'none';
 music.loop = true;
